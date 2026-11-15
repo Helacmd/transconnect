@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Vehicules</h2><p><a class="button" href="{% url 'vehicules:create' %}">Ajouter</a></p><table><thead><tr><th>Immatriculation</th><th>Type vehicule</th><th>Capacite kg</th><th>Disponible</th><th>Entreprise</th><th>Actions</th></tr></thead><tbody>{% for object in vehicules %}<tr><td>{{ object.immatriculation }}</td><td>{{ object.type_vehicule }}</td><td>{{ object.capacite_kg }}</td><td>{{ object.disponible }}</td><td>{{ object.entreprise }}</td><td><a href="{% url 'vehicules:detail' object.pk %}">Détails</a></td><td><a href="{% url 'vehicules:update' object.pk %}">Modifier</a></td><td><a href="{% url 'vehicules:delete' object.pk %}">Supprimer</a></td></tr>{% empty %}<tr><td>Aucun résultat</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

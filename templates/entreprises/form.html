@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{% if object %}Modifier{% else %}Ajouter{% endif %} Entreprise</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Enregistrer</button></form><a href="{% url 'entreprises:liste' %}">Annuler</a>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Entreprise — {{ object.pk }}</h2><dl><dt>Raison sociale</dt><dd>{{ object.raison_sociale }}</dd><dt>Matricule fiscal</dt><dd>{{ object.matricule_fiscal }}</dd><dt>Adresse</dt><dd>{{ object.adresse }}</dd><dt>Type entreprise</dt><dd>{{ object.type_entreprise }}</dd><dt>Gerant</dt><dd>{{ object.gerant }}</dd></dl><a href="{% url 'entreprises:update' object.pk %}">Modifier</a> · <a href="{% url 'entreprises:delete' object.pk %}">Supprimer</a> · <a href="{% url 'entreprises:liste' %}">Retour</a>
+{% endblock %}

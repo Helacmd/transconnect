@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Supprimer Entreprise</h2><p>Confirmer la suppression de l’objet {{ object.pk }} ? Les données liées peuvent également être supprimées.</p><form method="post">{% csrf_token %}<button>Confirmer</button></form><a href="{% url 'entreprises:liste' %}">Annuler</a>
+{% endblock %}

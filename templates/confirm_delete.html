@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer{% endblock %}
+
+{% block content %}
+<h2>Supprimer {{ type_objet|capfirst }}</h2>
+<p>Voulez-vous vraiment supprimer l'{{ type_objet }} <strong>{{ objet }}</strong> ? Cette action est définitive.</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Confirmer la suppression</button>
+    <a href="{{ url_annuler }}">Annuler</a>
+</form>
+{% endblock %}

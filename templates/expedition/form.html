@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}
+    <h1>Expedition</h1>
+    <p> {% if object %} 
+        modifier
+        {%else%}
+        ajouter
+        {%endif%}
+        une expedition
+    </p>
+    <form method="post" >{% csrf_token %}
+        {{form.as_p}}<button type="submit">save</button>
+    </form>
+<p><a href="{% url 'expedition:listcbv' %}">Retour à la liste</a></p>{% endblock %}

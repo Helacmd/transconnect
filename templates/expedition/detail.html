@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+    <h1>{{ expedition.reference }}</h1>
+    <p>{{ expedition.ville_depart }} -> {{ expedition.ville_arrivee }}</p>
+    <p>Poids : {{ expedition.poids_kg }} kg</p>
+    <p>Date souhaitee : {{ expedition.date_souhaitee }}</p>
+    <p>Statut : {{ expedition.statut }}</p>
+    <p>Entreprise : {{ expedition.entreprise }}</p>
+    <p>{{ expedition.description }}</p>
+    <a href="{% url 'expedition:updatecbv' expedition.pk %}">Modifier</a>
+    <a href="{% url 'expedition:deletecbv' expedition.pk %}">Supprimer</a>
+    <a href="{% url 'expedition:listcbv' %}">Retour</a>
+<p><a href="{% url 'expedition:listcbv' %}">Retour à la liste</a></p>{% endblock %}
