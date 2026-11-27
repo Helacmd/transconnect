@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil{% endblock %}
+
+{% block content %}
+<h1>Mon profil</h1>
+<p>Modifiez les informations associées à votre compte.</p>
+
+{% for message in messages %}
+    <p>{{ message }}</p>
+{% endfor %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    {% for field in form %}
+        <p>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label><br>
+            {{ field }}
+            {% if field.help_text %}<br><small>{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+        </p>
+    {% endfor %}
+
+    <p>
+        <a href="{% url 'home' %}">Annuler</a>
+        <button type="submit">Enregistrer les modifications</button>
+    </p>
+</form>
+{% endblock %}

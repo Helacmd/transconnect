@@ -1,6 +1,5 @@
 from django.urls import path
 from .views import home,afficher,listExpeditions,detail,ExpeditionListView,ExpeditionCreateView,ExpeditionDetailView,ExpeditionUpdateView,ExpeditionDeleteView
-from .models import Expedition
 app_name='expedition'
 urlpatterns =[
     path('',home,name='home'),

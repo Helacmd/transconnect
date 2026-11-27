@@ -1,5 +1,7 @@
+from decimal import Decimal
 from django.db import models
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.utils import timezone
 from EntreprisesApp.models import Entreprise
 
@@ -9,7 +11,7 @@ class Expedition(models.Model):
     reference = models.CharField(max_length=20, unique=True, editable=False)
     ville_depart = models.CharField(max_length=20)
     ville_arrivee = models.CharField(max_length=20)
-    poids_kg = models.DecimalField(max_digits=8, decimal_places=3)
+    poids_kg = models.DecimalField(max_digits=8, decimal_places=3, validators=[MinValueValidator(Decimal('0.001'), "Le poids doit etre strictement superieur a 0")])
     date_souhaitee = models.DateField()
     description = models.TextField()
     STATUT_CHOICES = [
@@ -20,7 +22,7 @@ class Expedition(models.Model):
         ('annulee', 'Annulee'),
     ]
     statut = models.CharField(max_length=10, default='publiee', choices=STATUT_CHOICES)
-    entreprise = models.ForeignKey(Entreprise, on_delete=models.CASCADE, related_name='expidations')
+    entreprise = models.ForeignKey(Entreprise, on_delete=models.CASCADE, related_name='expeditions')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -28,6 +30,9 @@ class Expedition(models.Model):
         super().clean()
         if self.entreprise_id and self.entreprise.type_entreprise != 'chargeur':
             raise ValidationError({'entreprise': "Une expedition ne peut etre faite que par une entreprise de type chargeur"})
+        # la date souhaitee ne peut pas etre dans le passe (a la creation seulement)
+        if not self.pk and self.date_souhaitee and self.date_souhaitee < timezone.localdate():
+            raise ValidationError({'date_souhaitee': "La date souhaitee ne peut pas etre dans le passe"})
 
     @classmethod
     def _generate_reference(cls):

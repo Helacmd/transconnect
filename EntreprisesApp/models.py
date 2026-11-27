@@ -6,7 +6,7 @@ from django.utils import timezone
 def validate_email(value):
     if not value:
         raise ValidationError("l'adress email est obligatoire")#you can replace this with blank=False below
-    if not value.endswith('@gmail.com'):
+    if not value.lower().endswith('@gmail.com'):
          raise ValidationError("Domaine invalid")
 # Create your models here.
 #notre propre classe utilisateur 121relation
@@ -39,10 +39,10 @@ class Utilisateur(AbstractUser):
 #classe entreprise
 class Entreprise(models.Model):
     raison_sociale = models.CharField(max_length=200,null=False,blank=False)
-    matricule_fiscale_validator=RegexValidator(regex=r'^\d{7}[/ -]?[A-Za-z][/ -]?[ABDNPEabdnpe][/ -]?[MPCNEmpcne][/ -]\d{3}$',
+    matricule_fiscale_validator=RegexValidator(regex=r'^\d{7}[/ -]?[A-Za-z][/ -]?[ABDNPEabdnpe][/ -]?[MPCNEmpcne][/ -]?\d{3}$',
                                                message="Format non conforme")
     matricule_fiscal = models.CharField(max_length=17,blank=False,unique=True,validators=[matricule_fiscale_validator])
-    adresse = models.TextField(validators=[MinLengthValidator(20,"l'adress doit contenir au min 2 caracteres")])
+    adresse = models.TextField(validators=[MinLengthValidator(20,"l'adresse doit contenir au min 20 caracteres")])
     type_entreprise = models.CharField(max_length=100,choices=[
         ('chargeur', 'Chargeur'),
         ('transporteur', 'Transporteur'),
