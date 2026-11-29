@@ -7,7 +7,7 @@ from EntreprisesApp.models import Entreprise
 
 
 class Expedition(models.Model):
-    # auto-généré, format EXP_AA_NNNNN (la pk reste l'id)
+    # auto-généré, format EXP-AA-NNNNN (la pk reste l'id)
     reference = models.CharField(max_length=20, unique=True, editable=False)
     ville_depart = models.CharField(max_length=20)
     ville_arrivee = models.CharField(max_length=20)
@@ -37,11 +37,11 @@ class Expedition(models.Model):
     @classmethod
     def _generate_reference(cls):
         annee = timezone.now().strftime('%y')
-        dernier = cls.objects.filter(reference__startswith=f"EXP_{annee}_").order_by('-reference').first()
+        dernier = cls.objects.filter(reference__startswith=f"EXP-{annee}-").order_by('-reference').first()
         compteur = int(dernier.reference[-5:]) + 1 if dernier else 1
         if compteur > 99999:
             raise ValidationError("limite exceeded")
-        return f"EXP_{annee}_{compteur:05d}"
+        return f"EXP-{annee}-{compteur:05d}"
 
     def save(self, *args, **kwargs):
         if not self.reference:

@@ -10,7 +10,7 @@ Utilisateur = get_user_model()
 class EntrepriseForm(forms.ModelForm):
     class Meta:
         model = Entreprise
-        # 'gerant' retiré : il est fixé automatiquement dans la vue (utilisateur connecté)
+        # 'gerant' retiré : il est fixé côté serveur à partir de request.user
         fields = [
             'raison_sociale',
             'matricule_fiscal',
@@ -22,19 +22,8 @@ class EntrepriseForm(forms.ModelForm):
 class InscriptionForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = Utilisateur
-        fields = [
-            'username',
-            'email',
-            'telephone',
-            'role',
-        ]
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # on ne peut pas s'inscrire comme administrateur
-        self.fields['role'].choices = [
-            c for c in self.fields['role'].choices if c[0] != 'administrateur'
-        ]
+        # role, is_staff et is_superuser ne doivent jamais apparaître ici
+        fields = ('username', 'email', 'telephone')
 
 
 class ProfileForm(forms.ModelForm):

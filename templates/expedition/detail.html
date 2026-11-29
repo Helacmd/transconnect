@@ -6,7 +6,10 @@
     <p>Statut : {{ expedition.statut }}</p>
     <p>Entreprise : {{ expedition.entreprise }}</p>
     <p>{{ expedition.description }}</p>
+    {% if user.is_authenticated %}
     <a href="{% url 'expedition:updatecbv' expedition.pk %}">Modifier</a>
     <a href="{% url 'expedition:deletecbv' expedition.pk %}">Supprimer</a>
+    <a href="{% url 'offres:ajouter' %}">Proposer une offre</a>
+    {% endif %}
     <a href="{% url 'expedition:listcbv' %}">Retour</a>
 <p><a href="{% url 'expedition:listcbv' %}">Retour à la liste</a></p>{% endblock %}

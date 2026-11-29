@@ -1,4 +1,4 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Vehicule — {{ object.pk }}</h2><dl><dt>Immatriculation</dt><dd>{{ object.immatriculation }}</dd><dt>Type vehicule</dt><dd>{{ object.type_vehicule }}</dd><dt>Capacite kg</dt><dd>{{ object.capacite_kg }}</dd><dt>Disponible</dt><dd>{{ object.disponible }}</dd><dt>Entreprise</dt><dd>{{ object.entreprise }}</dd></dl><a href="{% url 'vehicules:update' object.pk %}">Modifier</a> · <a href="{% url 'vehicules:delete' object.pk %}">Supprimer</a> · <a href="{% url 'vehicules:liste' %}">Retour</a>
+<h2>Vehicule — {{ object.pk }}</h2><dl><dt>Immatriculation</dt><dd>{{ object.immatriculation }}</dd><dt>Type vehicule</dt><dd>{{ object.type_vehicule }}</dd><dt>Capacite kg</dt><dd>{{ object.capacite_kg }}</dd><dt>Disponible</dt><dd>{{ object.disponible }}</dd><dt>Entreprise</dt><dd>{{ object.entreprise }}</dd></dl>{% if user.is_authenticated %}<a href="{% url 'vehicules:update' object.pk %}">Modifier</a> · <a href="{% url 'vehicules:delete' object.pk %}">Supprimer</a> · {% endif %}<a href="{% url 'vehicules:liste' %}">Retour</a>
 {% endblock %}

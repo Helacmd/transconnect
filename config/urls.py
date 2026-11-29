@@ -1,7 +1,7 @@
-
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
+from EntreprisesApp.views import InscriptionView, apres_connexion
 
 urlpatterns = [
 
@@ -15,6 +15,11 @@ urlpatterns = [
     ),
 
     path('admin/', admin.site.urls),
+
+    # authentification : login, logout, password_change... (django.contrib.auth.urls)
+    path('comptes/inscription/', InscriptionView.as_view(), name='inscription'),
+    path('comptes/apres-connexion/', apres_connexion, name='apres_connexion'),
+    path('comptes/', include('django.contrib.auth.urls')),
 
     path(
         'entreprises/',

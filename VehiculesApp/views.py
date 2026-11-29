@@ -1,32 +1,47 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
+from EntreprisesApp.mixins import TransporteurRequisMixin
 from .models import Vehicule
 from .forms import VehiculeForm
 
-class VehiculeListView(LoginRequiredMixin, ListView):
+# les pages de lecture restent publiques
+class VehiculeListView(ListView):
     model = Vehicule
     template_name = "vehicules/liste.html"
     context_object_name = "vehicules"
 
-class VehiculeDetailView(LoginRequiredMixin, DetailView):
+class VehiculeDetailView(DetailView):
     model = Vehicule
     template_name = "vehicules/detail.html"
     context_object_name = "vehicule"
 
-class VehiculeCreateView(LoginRequiredMixin, CreateView):
+# connecté ne veut pas dire autorisé : on restreint aux véhicules de l'entreprise connectée
+# (un pk d'une autre entreprise devient introuvable : 404)
+class VehiculesDeMonEntrepriseMixin:
+    def get_queryset(self):
+        return Vehicule.objects.filter(entreprise=self.request.user.entreprise)
+
+class VehiculeCreateView(TransporteurRequisMixin, CreateView):
     model = Vehicule
     template_name = "vehicules/form.html"
     form_class = VehiculeForm
     success_url = reverse_lazy("vehicules:liste")
 
-class VehiculeUpdateView(LoginRequiredMixin, UpdateView):
+    def form_valid(self, form):
+        form.instance.entreprise = self.request.user.entreprise
+        return super().form_valid(form)
+
+class VehiculeUpdateView(TransporteurRequisMixin,
+                         VehiculesDeMonEntrepriseMixin,
+                         UpdateView):
     model = Vehicule
-    template_name = "vehicules/form.html"
     form_class = VehiculeForm
+    template_name = "vehicules/form.html"
     success_url = reverse_lazy("vehicules:liste")
 
-class VehiculeDeleteView(LoginRequiredMixin, DeleteView):
+class VehiculeDeleteView(TransporteurRequisMixin,
+                         VehiculesDeMonEntrepriseMixin,
+                         DeleteView):
     model = Vehicule
     template_name = "vehicules/confirm_delete.html"
     context_object_name = "vehicule"

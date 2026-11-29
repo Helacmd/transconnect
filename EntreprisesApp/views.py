@@ -20,11 +20,11 @@ def home(request):
 
 
 # Inscription
-class RegisterView(CreateView):
+class InscriptionView(CreateView):
     form_class = InscriptionForm
-    template_name = 'entreprises/register.html'
+    template_name = 'registration/inscription.html'
     # Après l'inscription : création de l'entreprise
-    success_url = reverse_lazy('entreprises:create')
+    success_url = reverse_lazy('entreprises:ajouter')
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
@@ -33,7 +33,7 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)   # crée l'utilisateur (self.object)
-        login(self.request, self.object)      # connexion automatique
+        login(self.request, self.object)      # ouvre directement sa session
         return response
 
 
@@ -58,7 +58,7 @@ def supprimer_compte(request):
         utilisateur = Utilisateur.objects.get(pk=request.user.pk)
         logout(request)
         utilisateur.delete()
-        return redirect('entreprises:login')
+        return redirect('login')
     return render(request, 'entreprises/confirm_delete.html', {'object': request.user})
 
 
@@ -91,7 +91,6 @@ class EntrepriseListView(LoginRequiredMixin, ListView):
         return Entreprise.objects.select_related('gerant').order_by('raison_sociale')
 
 
-@login_required
 def detail_entreprise(request, pk):
     entreprise = get_object_or_404(
         Entreprise.objects.select_related('gerant'), pk=pk
@@ -104,7 +103,7 @@ def detail_entreprise(request, pk):
     })
 
 
-class EntrepriseDetailView(LoginRequiredMixin, DetailView):
+class EntrepriseDetailView(DetailView):
     model = Entreprise
     template_name = 'entreprises/detail.html'
     context_object_name = 'entreprise'
@@ -131,14 +130,8 @@ class EntrepriseCreateView(LoginRequiredMixin, CreateView):
             return redirect('entreprises:detail', pk=request.user.entreprise.pk)
         return super().dispatch(request, *args, **kwargs)
 
-    def get_initial(self):
-        initial = super().get_initial()
-        # Pré-remplit le type avec le rôle choisi à l'inscription
-        if self.request.user.role in ('chargeur', 'transporteur'):
-            initial['type_entreprise'] = self.request.user.role
-        return initial
-
     def form_valid(self, form):
+        # utilisateur : jamais choisi par le client
         form.instance.gerant = self.request.user
         return super().form_valid(form)
 
@@ -154,3 +147,10 @@ class EntrepriseDeleteView(GerantOuAdminMixin, DeleteView):
     model = Entreprise
     template_name = 'entreprises/confirm_delete.html'
     success_url = reverse_lazy('entreprises:liste')
+
+# Après la connexion : l'administrateur arrive sur l'admin, les autres sur le site
+@login_required
+def apres_connexion(request):
+    if request.user.is_staff:
+        return redirect('admin:index')
+    return redirect('expedition:listcbv')

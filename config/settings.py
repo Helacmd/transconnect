@@ -135,9 +135,9 @@ MAILERS = {
 }
 AUTH_USER_MODEL = 'EntreprisesApp.Utilisateur'
 
-LOGIN_URL = 'entreprises:login'
-LOGIN_REDIRECT_URL = 'entreprises:liste'
-LOGOUT_REDIRECT_URL = 'entreprises:login'
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'apres_connexion'
+LOGOUT_REDIRECT_URL = 'expedition:listcbv'
 
 MAILERS = {
     'default': {

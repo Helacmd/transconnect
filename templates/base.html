@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fr">
 
@@ -6,182 +5,178 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{% block title %}TransConnect{% endblock %}</title>
+    <title>{% block title %}TransConnect{% endblock %}</title>
+
+    <!-- Bootstrap 5 + thème Bootswatch "Flatly"
+         (pour changer de thème : remplace "flatly" par lux, minty, cosmo, darkly, litera...) -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/flatly/bootstrap.min.css">
 
     <style>
-        body {
-            font: 16px system-ui;
-            margin: 0;
-            background: #f4f7fa;
-            color: #182b40;
-        }
-
-        nav {
-            background: #182b40;
-            padding: 20px;
-            display: flex;
-            gap: 22px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-        }
-
-        nav a:hover {
-            text-decoration: underline;
-        }
-
-        nav form {
-            margin: 0;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 32px auto;
-            padding: 24px;
-            background: white;
-            border-radius: 8px;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        th, td {
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        a {
-            color: #17629a;
-        }
-
-        button, .button {
-            background: #17629a;
-            color: white;
-            padding: 9px 14px;
-            border: 0;
-            border-radius: 4px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        button:hover, .button:hover {
-            background: #104c78;
-        }
-
-        input, select, textarea {
-            max-width: 100%;
-            padding: 7px;
-        }
-
-        dt {
-            font-weight: bold;
-        }
-
-        dd {
-            margin-bottom: 12px;
-        }
-
-        .errorlist {
-            color: #a21d26;
-        }
-
-        .auth-links {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            margin-left: auto;
-        }
-
-        .username {
-            color: #fff;
-        }
+        body { background: #f4f7fa; }
+        .navbar-brand { font-weight: 700; letter-spacing: .5px; }
+        main .card { border: 0; border-radius: 12px; }
+        main h1, main h2 { margin-bottom: 1.2rem; }
+        main form { max-width: 640px; }
+        main table form { max-width: none; }
     </style>
 </head>
 
 <body>
 
-    <nav>
+    <nav class="navbar navbar-expand-lg bg-primary shadow-sm" data-bs-theme="dark">
+        <div class="container">
 
-        <!-- ENTREPRISES -->
-        <a href="{% url 'entreprises:liste' %}">
-            Entreprises
-        </a>
+            <a class="navbar-brand" href="{% url 'home' %}">TransConnect</a>
 
-        <!-- EXPEDITIONS -->
-        <a href="{% url 'expedition:listcbv' %}">
-            Expéditions
-        </a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#menu"
+                    aria-controls="menu" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-        <!-- OFFRES -->
-        <a href="{% url 'offres:liste' %}">
-            Offres
-        </a>
+            <div class="collapse navbar-collapse" id="menu">
 
-        <!-- VEHICULES -->
-        <a href="{% url 'vehicules:liste' %}">
-            Véhicules
-        </a>
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'entreprises:liste' %}">Entreprises</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'expedition:listcbv' %}">Expéditions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'offres:liste' %}">Offres</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'vehicules:liste' %}">Véhicules</a>
+                    </li>
 
-        <!-- ADMIN -->
-        {% if user.is_staff %}
-            <a href="{% url 'admin:index' %}">
-                Admin
-            </a>
-        {% endif %}
+                    {% if user.is_authenticated %}
+                        {% if user.entreprise.type_entreprise == 'transporteur' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'vehicules:liste' %}">Mes véhicules</a>
+                            </li>
+                        {% elif user.entreprise.type_entreprise == 'chargeur' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'expedition:createcbv' %}">Publier une expédition</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
 
-        <!-- AUTHENTIFICATION -->
-        <div class="auth-links">
+                <div class="d-flex align-items-center gap-2">
 
-            {% if user.is_authenticated %}
+                    {% if user.is_authenticated %}
 
-                <span class="username">
-                    {{ user.username }}
-                </span>
+                        <a class="navbar-text me-2 text-decoration-none"
+                           href="{% url 'entreprises:profil' %}">
+                            {{ user.username }}
+                        </a>
 
-                <form method="post"
-                      action="{% url 'entreprises:logout' %}">
-                    {% csrf_token %}
+                        <form method="post" action="{% url 'logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                Se déconnecter
+                            </button>
+                        </form>
 
-                    <button type="submit">
-                        Logout
-                    </button>
-                </form>
+                    {% else %}
 
-            {% else %}
+                        <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Se connecter</a>
+                        <a class="btn btn-light btn-sm" href="{% url 'inscription' %}">Créer un compte</a>
 
-                <a href="{% url 'entreprises:login' %}">
-                    Login
-                </a>
+                    {% endif %}
 
-                <a href="{% url 'entreprises:register' %}">
-                    Register
-                </a>
-
-            {% endif %}
-
+                </div>
+            </div>
         </div>
-
     </nav>
 
-    <main>
+    <main class="container my-4">
 
-        {% if messages %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        {% endif %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}"
+                 role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
 
-        {% block content %}
-        {% endblock %}
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                {% block content %}
+                {% endblock %}
+
+            </div>
+        </div>
 
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Applique le style Bootstrap aux tableaux, formulaires, boutons et liens
+         déjà présents dans les templates (aucun autre template à modifier). -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var main = document.querySelector('main .card-body');
+        if (!main) return;
+        function add(el, classes) { el.classList.add.apply(el.classList, classes.split(' ')); }
+
+        // tableaux
+        main.querySelectorAll('table').forEach(function (t) {
+            add(t, 'table table-striped table-hover align-middle');
+        });
+
+        // en-tête "Actions" : s'étend sur toutes les colonnes d'actions
+        main.querySelectorAll('table').forEach(function (t) {
+            var maxCells = 0;
+            t.querySelectorAll('tr').forEach(function (r) {
+                maxCells = Math.max(maxCells, r.querySelectorAll('td').length);
+            });
+            var ths = t.querySelectorAll('tr:first-child th');
+            if (!ths.length) return;
+            var total = 0;
+            ths.forEach(function (th) { total += th.colSpan || 1; });
+            if (maxCells > total) {
+                var last = ths[ths.length - 1];
+                last.colSpan = (last.colSpan || 1) + (maxCells - total);
+            }
+        });
+
+        // champs de formulaire
+        main.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]), textarea')
+            .forEach(function (e) { add(e, 'form-control'); });
+        main.querySelectorAll('select').forEach(function (e) { add(e, 'form-select'); });
+        main.querySelectorAll('input[type=checkbox], input[type=radio]')
+            .forEach(function (e) { add(e, 'form-check-input me-2'); });
+        main.querySelectorAll('form label').forEach(function (l) { add(l, 'form-label fw-semibold'); });
+        main.querySelectorAll('form p').forEach(function (p) { add(p, 'mb-3'); });
+        main.querySelectorAll('.errorlist').forEach(function (u) { add(u, 'list-unstyled text-danger small mb-1'); });
+        main.querySelectorAll('.helptext, form small').forEach(function (h) { add(h, 'text-muted'); });
+
+        // détails (dl / dt / dd)
+        main.querySelectorAll('dl').forEach(function (d) { add(d, 'row'); });
+        main.querySelectorAll('dt').forEach(function (d) { add(d, 'col-sm-3'); });
+        main.querySelectorAll('dd').forEach(function (d) { add(d, 'col-sm-9'); });
+
+        // boutons
+        main.querySelectorAll('button').forEach(function (b) {
+            var t = b.textContent.trim().toLowerCase();
+            add(b, 'btn ' + (/confirmer|supprimer/.test(t) ? 'btn-danger' : 'btn-primary'));
+        });
+
+        // liens d'action
+        main.querySelectorAll('a').forEach(function (a) {
+            var t = a.textContent.trim();
+            if (a.classList.contains('button')) { a.classList.remove('button'); add(a, 'btn btn-success mb-3'); }
+            else if (t === 'Modifier')  { add(a, 'btn btn-sm btn-outline-primary me-1'); }
+            else if (t === 'Supprimer') { add(a, 'btn btn-sm btn-outline-danger me-1'); }
+            else if (t === 'Détails')   { add(a, 'btn btn-sm btn-outline-dark me-1'); }
+            else if (t === 'Proposer une offre') { add(a, 'btn btn-sm btn-success me-1'); }
+            else if (t === 'Annuler' || t === 'Retour' || t === 'Retour à la liste') { add(a, 'btn btn-link'); }
+        });
+    });
+    </script>
 
 </body>
 </html>

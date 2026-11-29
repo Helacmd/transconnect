@@ -1,46 +1,22 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.forms import UserChangeForm, AdminUserCreationForm
 from .models import Entreprise, Utilisateur
 from VehiculesApp.models import Vehicule
 
 
-class UtilisateurChangeFormAdmin(UserChangeForm):
-    class Meta(UserChangeForm.Meta):
-        model = Utilisateur
-
-
-class UtilisateurCreationFormAdmin(AdminUserCreationForm):
-    class Meta(AdminUserCreationForm.Meta):
-        model = Utilisateur
-        fields = ('username', 'email', 'telephone', 'role')
-
-
-# UserAdmin : le mot de passe est haché correctement (avec ModelAdmin il était stocké en clair)
 @admin.register(Utilisateur)
 class UtilisateurAdmin(UserAdmin):
-    form = UtilisateurChangeFormAdmin
-    add_form = UtilisateurCreationFormAdmin
-    list_display = ('user_id', 'username', 'email', 'role', 'is_active', 'created_at')
-    list_filter = ('role', 'is_active', 'is_staff')
-    search_fields = ('username', 'email', 'user_id')
-    list_editable = ('role',)
-    ordering = ('-created_at',)
-    date_hierarchy = 'created_at'
-    list_per_page = 25
-    readonly_fields = ('user_id', 'created_at', 'updated_at')
-    fieldsets = (
-        ('Connexion', {'fields': ('username', 'password')}),
-        ('Informations', {'fields': ('email', 'first_name', 'last_name', 'telephone', 'role')}),
-        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('Suivi', {'fields': ('user_id', 'created_at', 'updated_at')}),
+    # on réutilise UserAdmin (mot de passe haché, formulaires de création et de changement inclus)
+    fieldsets = UserAdmin.fieldsets + (
+        ("Profil", {"fields": ("role", "telephone")}),
     )
-    add_fieldsets = (
-        (None, {
-            'classes': ('wide',),
-            'fields': ('username', 'email', 'telephone', 'role', 'usable_password', 'password1', 'password2'),
-        }),
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ("Profil", {"fields": ("email", "role", "telephone")}),
     )
+    list_display = ("user_id", "username", "email", "role", "is_staff", "is_active")
+    list_filter = ("role", "is_staff", "is_active")
+    search_fields = ("username", "email", "user_id")
+    ordering = ("-created_at",)
 
 
 class VehiculeInline(admin.TabularInline):

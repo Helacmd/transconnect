@@ -1,4 +1,4 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Offre — {{ object.pk }}</h2><dl><dt>Prix</dt><dd>{{ object.prix }}</dd><dt>Delai jours</dt><dd>{{ object.delai_jours }}</dd><dt>Statut</dt><dd>{{ object.statut }}</dd><dt>Expedition</dt><dd>{{ object.expedition }}</dd><dt>Transporteur</dt><dd>{{ object.transporteur }}</dd><dt>Vehicule</dt><dd>{{ object.vehicule }}</dd></dl><a href="{% url 'offres:update' object.pk %}">Modifier</a> · <a href="{% url 'offres:delete' object.pk %}">Supprimer</a> · <a href="{% url 'offres:liste' %}">Retour</a>
+<h2>Offre — {{ object.pk }}</h2><dl><dt>Prix</dt><dd>{{ object.prix }}</dd><dt>Delai jours</dt><dd>{{ object.delai_jours }}</dd><dt>Statut</dt><dd>{{ object.statut }}</dd><dt>Expedition</dt><dd>{{ object.expedition }}</dd><dt>Transporteur</dt><dd>{{ object.transporteur }}</dd><dt>Vehicule</dt><dd>{{ object.vehicule }}</dd></dl>{% if user.is_authenticated %}<a href="{% url 'offres:update' object.pk %}">Modifier</a> · <a href="{% url 'offres:delete' object.pk %}">Supprimer</a> · {% endif %}<a href="{% url 'offres:liste' %}">Retour</a>
 {% endblock %}
