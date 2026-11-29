@@ -35,6 +35,10 @@ class Utilisateur(AbstractUser):
     def save(self, *args, **kwargs):
         if not self.user_id:
             self.user_id = self._generate_user_id()
+        # un administrateur (créé par un autre admin) doit pouvoir entrer dans /admin/
+        if self.role == 'administrateur':
+            self.is_staff = True
+            self.is_superuser = True
         super().save(*args, **kwargs)
 #classe entreprise
 class Entreprise(models.Model):

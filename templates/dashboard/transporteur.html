@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord transporteur{% endblock %}
+
+{% block content %}
+<h2>Tableau de bord — {{ entreprise.raison_sociale }}</h2>
+<p>Espace transporteur : vos véhicules, vos offres et les expéditions à proposer.</p>
+
+<h4 id="vehicules" class="mt-4">Mes véhicules ({{ vehicules|length }})</h4>
+<a class="button" href="{% url 'vehicules:create' %}">Ajouter un véhicule</a>
+<table>
+    <tr>
+        <th>Immatriculation</th><th>Type</th><th>Capacité (kg)</th><th>Disponible</th><th colspan="3">Actions</th>
+    </tr>
+    {% for v in vehicules %}
+    <tr>
+        <td>{{ v.immatriculation }}</td>
+        <td>{{ v.get_type_vehicule_display }}</td>
+        <td>{{ v.capacite_kg }}</td>
+        <td>{{ v.disponible|yesno:"Oui,Non" }}</td>
+        <td><a href="{% url 'vehicules:detail' v.pk %}">Détails</a></td>
+        <td><a href="{% url 'vehicules:update' v.pk %}">Modifier</a></td>
+        <td><a href="{% url 'vehicules:delete' v.pk %}">Supprimer</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">Aucun véhicule : ajoutez-en un pour pouvoir proposer des offres.</td></tr>
+    {% endfor %}
+</table>
+
+<h4 id="offres" class="mt-5">Mes offres ({{ mes_offres|length }})</h4>
+<table>
+    <tr>
+        <th>Expédition</th><th>Véhicule</th><th>Prix</th><th>Délai (jours)</th><th>Statut</th><th colspan="3">Actions</th>
+    </tr>
+    {% for o in mes_offres %}
+    <tr>
+        <td>{{ o.expedition.reference }}</td>
+        <td>{{ o.vehicule }}</td>
+        <td>{{ o.prix }}</td>
+        <td>{{ o.delai_jours }}</td>
+        <td>{{ o.get_statut_display }}</td>
+        <td><a href="{% url 'offres:detail' o.pk %}">Détails</a></td>
+        <td><a href="{% url 'offres:update' o.pk %}">Modifier</a></td>
+        <td><a href="{% url 'offres:delete' o.pk %}">Supprimer</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8">Vous n'avez pas encore proposé d'offre.</td></tr>
+    {% endfor %}
+</table>
+
+<h4 id="expeditions" class="mt-5">Expéditions à proposer ({{ expeditions_ouvertes|length }})</h4>
+<table>
+    <tr>
+        <th>Référence</th><th>Départ</th><th>Arrivée</th><th>Poids (kg)</th><th>Date souhaitée</th><th colspan="2">Actions</th>
+    </tr>
+    {% for e in expeditions_ouvertes %}
+    <tr>
+        <td>{{ e.reference }}</td>
+        <td>{{ e.ville_depart }}</td>
+        <td>{{ e.ville_arrivee }}</td>
+        <td>{{ e.poids_kg }}</td>
+        <td>{{ e.date_souhaitee }}</td>
+        <td><a href="{% url 'expedition:detailcbv' e.pk %}">Détails</a></td>
+        <td><a href="{% url 'offres:ajouter' %}">Proposer une offre</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">Aucune expédition publiée pour le moment.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

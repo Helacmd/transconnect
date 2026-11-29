@@ -37,6 +37,7 @@
 
             <div class="collapse navbar-collapse" id="menu">
 
+                {% block menu %}
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'entreprises:liste' %}">Entreprises</a>
@@ -52,19 +53,35 @@
                     </li>
 
                     {% if user.is_authenticated %}
-                        {% if user.entreprise.type_entreprise == 'transporteur' %}
+                        {% if user.is_staff or user.role == 'administrateur' %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'vehicules:liste' %}">Mes véhicules</a>
+                                <a class="nav-link" href="{% url 'admin:index' %}">Administration</a>
+                            </li>
+                        {% elif user.entreprise.type_entreprise == 'transporteur' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'entreprises:dashboard_transporteur' %}">Tableau de bord</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'entreprises:dashboard_transporteur' %}#vehicules">Mes véhicules</a>
                             </li>
                         {% elif user.entreprise.type_entreprise == 'chargeur' %}
                             <li class="nav-item">
+                                <a class="nav-link" href="{% url 'entreprises:dashboard_chargeur' %}">Tableau de bord</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" href="{% url 'expedition:createcbv' %}">Publier une expédition</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'entreprises:ajouter' %}">Créer mon entreprise</a>
                             </li>
                         {% endif %}
                     {% endif %}
                 </ul>
+                {% endblock %}
 
-                <div class="d-flex align-items-center gap-2">
+                {% block nav_actions %}
+                <div class="d-flex align-items-center gap-2 ms-auto">
 
                     {% if user.is_authenticated %}
 
@@ -88,6 +105,7 @@
                     {% endif %}
 
                 </div>
+                {% endblock %}
             </div>
         </div>
     </nav>

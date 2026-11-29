@@ -7,6 +7,8 @@ from .views import (
     EntrepriseUpdateView,
     EntrepriseDeleteView,
     ProfileUpdateView,
+    DashboardChargeurView,
+    DashboardTransporteurView,
 )
 
 app_name = 'entreprises'
@@ -24,4 +26,8 @@ urlpatterns = [
     path('account/delete/', views.supprimer_compte, name='supprimer_compte'),
     path('<int:pk>/update/', EntrepriseUpdateView.as_view(), name='update'),
     path('<int:pk>/deleteview/', EntrepriseDeleteView.as_view(), name='delete'),
+
+    # tableaux de bord selon le type d'entreprise
+    path('dashboard/chargeur/', DashboardChargeurView.as_view(), name='dashboard_chargeur'),
+    path('dashboard/transporteur/', DashboardTransporteurView.as_view(), name='dashboard_transporteur'),
 ]

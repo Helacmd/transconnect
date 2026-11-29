@@ -1,18 +1,11 @@
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic import RedirectView
-from EntreprisesApp.views import InscriptionView, apres_connexion
+from EntreprisesApp.views import InscriptionView, accueil, apres_connexion
 
 urlpatterns = [
 
-    path(
-        '',
-        RedirectView.as_view(
-            pattern_name='expedition:listcbv',
-            permanent=False
-        ),
-        name='home'
-    ),
+    # page d'entrée : visiteur -> login ; utilisateur connecté -> son tableau de bord
+    path('', accueil, name='home'),
 
     path('admin/', admin.site.urls),
 
