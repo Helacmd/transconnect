@@ -99,6 +99,7 @@ class EntrepriseListView(LoginRequiredMixin, ListView):
         return Entreprise.objects.select_related('gerant').order_by('raison_sociale')
 
 
+@login_required
 def detail_entreprise(request, pk):
     entreprise = get_object_or_404(
         Entreprise.objects.select_related('gerant'), pk=pk
@@ -111,7 +112,7 @@ def detail_entreprise(request, pk):
     })
 
 
-class EntrepriseDetailView(DetailView):
+class EntrepriseDetailView(LoginRequiredMixin, DetailView):
     model = Entreprise
     template_name = 'entreprises/detail.html'
     context_object_name = 'entreprise'
