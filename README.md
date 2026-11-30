@@ -28,3 +28,22 @@ dans `password_reset_subject.txt`).
 - Envoi : SMTP Gmail si `EMAIL_HOST_USER` et `EMAIL_HOST_PASSWORD` (mot de passe d'application Google)
   sont présents dans le fichier `.env` ; sinon l'e-mail s'affiche dans le terminal (backend console).
   Le fichier `.env` n'est jamais versionné.
+
+  (transconnect) C:\Users\helah\Documents\transconnect>curl -i -X POST http://127.0.0.1:8000/api/expeditions/ \ -H "Content-Type: application/json" \ -d '{"ville_depart": "Sousse", "ville_arrivee": "Tunis",
+curl: (7) Failed to connect to 127.0.0.1:8000 after 1 ms: Could not connect to server
+curl: (3) URL rejected: Bad hostname
+curl: (3) URL rejected: Bad hostname
+curl: (3) URL rejected: Bad hostname
+curl: (3) URL rejected: Port number was not a decimal number between 0 and 65535
+curl: (3) URL rejected: Bad hostname
+
+(transconnect) C:\Users\helah\Documents\transconnect>"poids_kg": "100.00", "date_souhaitee": "2026-11-25",
+'"poids_kg":' n’est pas reconnu en tant que commande interne
+ou externe, un programme exécutable ou un fichier de commandes.
+
+(transconnect) C:\Users\helah\Documents\transconnect>"description": "Expédition de test", "entreprise": 1}'
+'"description":' n’est pas reconnu en tant que commande interne
+ou externe, un programme exécutable ou un fichier de commandes.
+
+(transconnect) C:\Users\helah\Documents\transconnect>curl -i -X DELETE http://127.0.0.1:8000/api/expeditions/1/
+curl: (7) Failed to connect to 127.0.0.1:8000 after 0 ms: Could not connect to server

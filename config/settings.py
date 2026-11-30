@@ -44,7 +44,9 @@ INSTALLED_APPS = [
     'ExpeditionsApp',
     'OffresApp',
     'VehiculesApp',
-    #'HomeApp',
+    'rest_framework',
+    'rest_framework.authtoken',
+    'django_filters',
 ]
 
 MIDDLEWARE = [
@@ -154,3 +156,15 @@ AUTH_USER_MODEL = 'EntreprisesApp.Utilisateur'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'apres_connexion'
 LOGOUT_REDIRECT_URL = 'login'
+#register_url
+REST_FRAMEWORK = { 
+    # ... filtres et pagination du workshop précédent : à conserver ... 
+    'DEFAULT_AUTHENTICATION_CLASSES': [ 
+        'rest_framework.authentication.TokenAuthentication', 
+        'rest_framework.authentication.SessionAuthentication', 
+        'rest_framework.authentication.BasicAuthentication', 
+    ], 
+    'DEFAULT_PERMISSION_CLASSES':[
+        'rest_framework.permissions.IsAuthenticated'
+    ],
+}
