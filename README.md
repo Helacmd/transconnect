@@ -29,21 +29,58 @@ dans `password_reset_subject.txt`).
   sont présents dans le fichier `.env` ; sinon l'e-mail s'affiche dans le terminal (backend console).
   Le fichier `.env` n'est jamais versionné.
 
-  (transconnect) C:\Users\helah\Documents\transconnect>curl -i -X POST http://127.0.0.1:8000/api/expeditions/ \ -H "Content-Type: application/json" \ -d '{"ville_depart": "Sousse", "ville_arrivee": "Tunis",
-curl: (7) Failed to connect to 127.0.0.1:8000 after 1 ms: Could not connect to server
-curl: (3) URL rejected: Bad hostname
-curl: (3) URL rejected: Bad hostname
-curl: (3) URL rejected: Bad hostname
-curl: (3) URL rejected: Port number was not a decimal number between 0 and 65535
-curl: (3) URL rejected: Bad hostname
+## Workshop S?curit? ? Partie A
 
-(transconnect) C:\Users\helah\Documents\transconnect>"poids_kg": "100.00", "date_souhaitee": "2026-11-25",
-'"poids_kg":' n’est pas reconnu en tant que commande interne
-ou externe, un programme exécutable ou un fichier de commandes.
+Le sc?nario initial du sujet d?crit trois failles : cr?ation anonyme d'une
+exp?dition, suppression anonyme d'une exp?dition et choix de son entreprise
+dans la requ?te de cr?ation. La matrice v?rifie les protections de l'API actuelle.
+Le router expose les noms au singulier, dont `/api/expedition/`.
 
-(transconnect) C:\Users\helah\Documents\transconnect>"description": "Expédition de test", "entreprise": 1}'
-'"description":' n’est pas reconnu en tant que commande interne
-ou externe, un programme exécutable ou un fichier de commandes.
+| Compte | Requ?te | Attendu | Observ? |
+| --- | --- | --- | --- |
+| Anonyme | GET collection | 401 | 401 |
+| Jeton DRF invalide | GET collection | 401 | 401 |
+| chargeur_a | GET collection | 200 | 200 |
+| transporteur_a | POST | 403 | 403 |
+| chargeur_a | POST avec l'entreprise B dans le corps | 201, entreprise A | 201, entreprise A |
+| chargeur_a | PATCH d'une exp?dition B | 403 | 403 |
+| chargeur_a | PATCH de sa propre exp?dition | 200 | 200 |
+| chargeur_a | DELETE de sa propre exp?dition | 204 | 204 |
+| admin_a | DELETE d'une exp?dition B | 204 | 204 |
+| transporteur_a | DELETE d'une exp?dition | 403 | 403 |
 
-(transconnect) C:\Users\helah\Documents\transconnect>curl -i -X DELETE http://127.0.0.1:8000/api/expeditions/1/
-curl: (7) Failed to connect to 127.0.0.1:8000 after 0 ms: Could not connect to server
+1. L'appel anonyme re?oit 401 car il doit s'authentifier. Le transporteur
+   s'est identifi?, puis la permission de cr?ation lui refuse l'acc?s avec 403.
+2. Avec l'authentification de session en premier, l'appel anonyme re?oit 403,
+   car cette classe ne fournit pas d'en-t?te `WWW-Authenticate`.
+3. Le statut d'une exp?dition devrait ?tre modifi? via des actions m?tier qui
+   v?rifient le r?le, l'?tat de d?part et la transition demand?e.
+
+## S?curit?
+
+| Ressource | Lecture | Cr?ation | Modification et suppression |
+| --- | --- | --- | --- |
+| Exp?dition | Tout utilisateur authentifi? | Chargeur, pour son entreprise | Chargeur propri?taire ou administrateur |
+| V?hicule | Tout utilisateur authentifi? | Transporteur, pour son entreprise | Transporteur propri?taire ou administrateur |
+| Offre | Transporteur pour ses offres, chargeur pour les offres re?ues, administrateur pour toutes | Transporteur, pour son entreprise et avec un v?hicule de celle-ci | Transporteur propri?taire ou administrateur |
+| Entreprise | Tout utilisateur authentifi? | Indisponible | Indisponibles |
+
+Le chargeur propri?taire et l'administrateur peuvent consulter
+`/api/expedition/{id}/offres/`. Les transporteurs ne voient que leurs offres,
+car les prix et d?lais des concurrents sont des informations commerciales.
+
+| Crit?re | Token DRF | JWT (SimpleJWT) |
+| --- | --- | --- |
+| V?rification | Recherche du jeton en base | Signature et expiration v?rifi?es localement, puis chargement de l'utilisateur |
+| Dur?e de vie | Sans expiration automatique | Acc?s de 15 minutes, renouvellement pendant 1 jour |
+| R?vocation | Supprimer le jeton en base | Attendre l'expiration de l'acc?s. Le blocage des refresh tokens n?cessite une liste noire. |
+| Cas d'usage | Int?gration simple avec jeton persistant | Applications mobiles et clients qui renouvellent leur acc?s |
+
+Les routes d'?mission sont `/api/auth/token/` et `/api/auth/jwt/`.
+Le renouvellement utilise `/api/auth/jwt/refresh/`. Le jeton DRF s'envoie
+avec le pr?fixe `Token`, et le JWT avec `Bearer`. Le contenu d'un JWT sign?
+reste lisible. N'y placez aucune information secr?te.
+
+La suite `python manage.py test` utilise une base temporaire pour v?rifier la
+matrice, l'?mission et le renouvellement des JWT, le rejet d'un acc?s expir?,
+les jetons DRF, l'attribution des propri?taires et la visibilit? des offres.

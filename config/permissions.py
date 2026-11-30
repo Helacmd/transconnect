@@ -3,12 +3,14 @@ from rest_framework.permissions import BasePermission
 
 class IsChargeur(BasePermission):
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.role == 'chargeur'
+        user = request.user
+        return user.is_authenticated and user.role == 'chargeur' and hasattr(user, 'entreprise')
 
 
 class IsTransporteur(BasePermission):
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.role == 'transporteur'
+        user = request.user
+        return user.is_authenticated and user.role == 'transporteur' and hasattr(user, 'entreprise')
 
 
 class IsOwnerEntrepriseOrAdmin(BasePermission):
@@ -17,7 +19,12 @@ class IsOwnerEntrepriseOrAdmin(BasePermission):
 
     def has_object_permission(self, request, view, obj):
         user = request.user
-        if user.role == 'admin':
+        if not user.is_authenticated:
+            return False
+        if user.role == 'administrateur':
             return True
+        if user.role != view.owner_role:
+            return False
+        entreprise = getattr(user, 'entreprise', None)
         owner_field = getattr(view, 'owner_field', 'entreprise')
-        return getattr(obj, owner_field) == user.entreprise
+        return entreprise is not None and getattr(obj, owner_field) == entreprise
